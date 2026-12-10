@@ -1,0 +1,4 @@
+/home/anton/Загрузки/Файлы/JatBrainsIDEs/Clion/tech_prog_5s/tech_prog_s7/main_task/repo/cmake-build-debug/CMakeFiles/my_lib.dir
+/home/anton/Загрузки/Файлы/JatBrainsIDEs/Clion/tech_prog_5s/tech_prog_s7/main_task/repo/cmake-build-debug/CMakeFiles/tech_prog_5s_1.dir
+/home/anton/Загрузки/Файлы/JatBrainsIDEs/Clion/tech_prog_5s/tech_prog_s7/main_task/repo/cmake-build-debug/CMakeFiles/edit_cache.dir
+/home/anton/Загрузки/Файлы/JatBrainsIDEs/Clion/tech_prog_5s/tech_prog_s7/main_task/repo/cmake-build-debug/CMakeFiles/rebuild_cache.dir
