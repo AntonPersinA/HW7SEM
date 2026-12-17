@@ -108,15 +108,6 @@ int main() {
     std::string w;
     while (ts >> w) tokens.push_back(splitWord(w));
 
-    int mode = 0;
-    std::cout << "Режим для слов, отсутствующих в словаре:\n"
-              << "1 - оставить как есть\n"
-              << "2 - перевести по похожему слову\n"
-              << "3 - добавить перевод в словарь\n"
-              << "Ваш выбор: ";
-    std::cin >> mode;
-    std::cin.ignore();
-
     // Ищет в словаре слово, отличающееся не более чем на 1 символ
     auto findClose = [&](const std::string& word) -> std::string {
         for (const auto& kv : dict) {
@@ -125,14 +116,35 @@ int main() {
         return "";
     };
 
+    // Собираем уникальные слова, которых нет в словаре
     std::set<std::string> unknowns;
     for (const auto& t : tokens) if (!dict.count(t.clean)) unknowns.insert(t.clean);
 
+    // Для каждого неизвестного слова спрашиваем режим отдельно
     bool dictChanged = false;
-    if (mode == 3) {
-        for (const auto& u : unknowns) {
+    for (const auto& u : unknowns) {
+        std::cout << "\nСлово '" << u << "' отсутствует в словаре.\n"
+                  << "1 - оставить как есть\n"
+                  << "2 - перевести по похожему слову\n"
+                  << "3 - добавить перевод в словарь\n"
+                  << "Ваш выбор: ";
+        int mode = 0;
+        std::cin >> mode;
+        std::cin.ignore();
+
+        if (mode == 2) {
             std::string close = findClose(u);
             if (!close.empty()) {
+                std::cout << "Найдено похожее слово, перевод: " << close << '\n';
+                dict[u] = close;
+                dictChanged = true;
+            } else {
+                std::cout << "Похожее слово не найдено, оставляем как есть.\n";
+            }
+        } else if (mode == 3) {
+            std::string close = findClose(u);
+            if (!close.empty()) {
+                std::cout << "Найдено похожее слово, используем перевод: " << close << '\n';
                 dict[u] = close;
                 dictChanged = true;
             } else {
@@ -145,8 +157,10 @@ int main() {
                 }
             }
         }
-        if (dictChanged) saveDict(dictPath, dict);
+        // mode == 1 — ничего не делаем, слово останется как есть
     }
+
+    if (dictChanged) saveDict(dictPath, dict);
 
     // Выводим текст с переводом, сохраняя пунктуацию
     for (const auto& t : tokens) {
@@ -154,9 +168,6 @@ int main() {
         auto it = dict.find(t.clean);
         if (it != dict.end()) {
             std::cout << it->second;
-        } else if (mode == 2) {
-            std::string close = findClose(t.clean);
-            std::cout << (close.empty() ? t.clean : close);
         } else {
             std::cout << t.clean;
         }
