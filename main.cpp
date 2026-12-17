@@ -21,6 +21,7 @@ std::string lower(const std::string& s) {
     return r;
 }
 
+// Удаляет знаки препинания с начала и конца строки
 std::string stripPunct(const std::string& s) {
     size_t b = 0, e = s.size();
     while (b < e && std::ispunct(static_cast<unsigned char>(s[b]))) ++b;
@@ -28,6 +29,7 @@ std::string stripPunct(const std::string& s) {
     return s.substr(b, e - b);
 }
 
+// Удаляет пробельные символы с начала и конца строки
 std::string trim(const std::string& s) {
     size_t b = 0, e = s.size();
     while (b < e && std::isspace(static_cast<unsigned char>(s[b]))) ++b;
@@ -50,11 +52,12 @@ int distance1(const std::string& a, const std::string& b) {
 }
 
 struct Token {
-    std::string clean;
-    std::string prefix;
-    std::string suffix;
+    std::string clean;   // слово без пунктуации, в нижнем регистре
+    std::string prefix;  // пунктуация перед словом
+    std::string suffix;  // пунктуация после слова
 };
 
+// Разбивает слово на prefix / clean / suffix
 Token splitWord(const std::string& w) {
     Token t;
     size_t b = 0, e = w.size();
@@ -66,6 +69,7 @@ Token splitWord(const std::string& w) {
     return t;
 }
 
+// Сохранение словаря
 void saveDict(const std::string& path, const std::map<std::string, std::string>& dict) {
     std::ofstream out(path);
     if (!out) throw FileError("Не удалось записать " + path);
@@ -76,12 +80,14 @@ int main() {
     const std::string textPath = "../text.txt";
     const std::string dictPath = "../dict.txt";
 
+    // Читаем весь текст в строку
     std::ifstream tf(textPath);
     if (!tf) throw FileError("Не удалось открыть " + textPath);
     std::stringstream tb;
     tb << tf.rdbuf();
     std::string text = tb.str();
 
+    // Читаем словарь: строка "слово, перевод"
     std::ifstream df(dictPath);
     if (!df) throw FileError("Не удалось открыть " + dictPath);
 
@@ -96,6 +102,7 @@ int main() {
     }
     df.close();
 
+    // Разбиваем текст на слова-токены
     std::vector<Token> tokens;
     std::stringstream ts(text);
     std::string w;
@@ -110,6 +117,7 @@ int main() {
     std::cin >> mode;
     std::cin.ignore();
 
+    // Ищет в словаре слово, отличающееся не более чем на 1 символ
     auto findClose = [&](const std::string& word) -> std::string {
         for (const auto& kv : dict) {
             if (distance1(word, kv.first) <= 1) return kv.second;
@@ -140,6 +148,7 @@ int main() {
         if (dictChanged) saveDict(dictPath, dict);
     }
 
+    // Выводим текст с переводом, сохраняя пунктуацию
     for (const auto& t : tokens) {
         std::cout << t.prefix;
         auto it = dict.find(t.clean);
