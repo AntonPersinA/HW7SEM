@@ -37,6 +37,7 @@ std::string trim(const std::string& s) {
     return s.substr(b, e - b);
 }
 
+// Возвращает расстояние редактирования, если оно <= 1, иначе 2
 int distance1(const std::string& a, const std::string& b) {
     if (a.size() > b.size() + 1 || b.size() > a.size() + 1) return 2;
     size_t i = 0, j = 0, edits = 0;
@@ -108,10 +109,31 @@ int main() {
     std::string w;
     while (ts >> w) tokens.push_back(splitWord(w));
 
-    // Ищет в словаре слово, отличающееся не более чем на 1 символ
-    auto findClose = [&](const std::string& word) -> std::string {
+    // Возвращает все пары (слово, перевод), отличающиеся не более чем на 1 символ
+    auto findCloseAll = [&](const std::string& word) -> std::vector<std::pair<std::string, std::string>> {
+        std::vector<std::pair<std::string, std::string>> res;
         for (const auto& kv : dict) {
-            if (distance1(word, kv.first) <= 1) return kv.second;
+            if (distance1(word, kv.first) <= 1) res.push_back(kv);
+        }
+        return res;
+    };
+
+    // Спрашивает у пользователя, какой перевод выбрать из нескольких.
+    // Возвращает выбранный перевод или пустую строку, если пропустить.
+    auto chooseTranslation = [&](const std::string& word,
+                                 const std::vector<std::pair<std::string, std::string>>& candidates) -> std::string {
+        std::cout << "Для слова '" << word << "' найдено несколько похожих:\n";
+        for (size_t i = 0; i < candidates.size(); ++i) {
+            std::cout << "  " << (i + 1) << ") " << candidates[i].first
+                      << " -> " << candidates[i].second << '\n';
+        }
+        std::cout << "  0) пропустить\n";
+        std::cout << "Выберите номер: ";
+        int choice = 0;
+        std::cin >> choice;
+        std::cin.ignore();
+        if (choice >= 1 && choice <= static_cast<int>(candidates.size())) {
+            return candidates[choice - 1].second;
         }
         return "";
     };
@@ -132,22 +154,29 @@ int main() {
         std::cin >> mode;
         std::cin.ignore();
 
-        if (mode == 2) {
-            std::string close = findClose(u);
-            if (!close.empty()) {
-                std::cout << "Найдено похожее слово, перевод: " << close << '\n';
-                dict[u] = close;
-                dictChanged = true;
-            } else {
+        if (mode == 2 || mode == 3) {
+            auto candidates = findCloseAll(u);
+
+            if (!candidates.empty()) {
+                std::string chosen;
+                if (candidates.size() == 1) {
+                    chosen = candidates[0].second;
+                    std::cout << "Найдено похожее слово: " << candidates[0].first
+                              << " -> " << chosen << '\n';
+                } else {
+                    chosen = chooseTranslation(u, candidates);
+                }
+
+                if (!chosen.empty()) {
+                    dict[u] = chosen;
+                    dictChanged = true;
+                } else {
+                    std::cout << "Пропущено, слово останется как есть.\n";
+                }
+            } else if (mode == 2) {
                 std::cout << "Похожее слово не найдено, оставляем как есть.\n";
-            }
-        } else if (mode == 3) {
-            std::string close = findClose(u);
-            if (!close.empty()) {
-                std::cout << "Найдено похожее слово, используем перевод: " << close << '\n';
-                dict[u] = close;
-                dictChanged = true;
-            } else {
+            } else { // mode == 3 и кандидатов нет
+                std::cout << "Похожее слово не найдено.\n";
                 std::cout << "Перевод для '" << u << "' (Enter — пропустить): ";
                 std::string tr;
                 std::getline(std::cin, tr);
@@ -157,7 +186,7 @@ int main() {
                 }
             }
         }
-        // mode == 1 — ничего не делаем, слово останется как есть
+        // mode == 1 — ничего не делаем
     }
 
     if (dictChanged) saveDict(dictPath, dict);

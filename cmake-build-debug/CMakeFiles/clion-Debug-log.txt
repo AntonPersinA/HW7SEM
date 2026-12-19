@@ -1,4 +1,0 @@
-/home/anton/clion-2024.1.2/bin/cmake/linux/x64/bin/cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=/home/anton/clion-2024.1.2/bin/ninja/linux/x64/ninja -G Ninja -S /home/anton/Загрузки/Файлы/JatBrainsIDEs/Clion/tech_prog_5s/tech_prog_s7/main_task/repo -B /home/anton/Загрузки/Файлы/JatBrainsIDEs/Clion/tech_prog_5s/tech_prog_s7/main_task/repo/cmake-build-debug
--- Configuring done (0.0s)
--- Generating done (0.0s)
--- Build files have been written to: /home/anton/Загрузки/Файлы/JatBrainsIDEs/Clion/tech_prog_5s/tech_prog_s7/main_task/repo/cmake-build-debug
